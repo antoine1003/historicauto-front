@@ -224,6 +224,8 @@ export interface StandLine {
   unitPriceTtc: number;
   lineTotalTtc: number;
   vatRate: number;
+  /** Badges exposants inclus dans la ligne (surfaces), `null`/absent sinon. */
+  includedBadges?: number | null;
   partition: PartitionDetailForm | null;
 }
 
@@ -250,7 +252,6 @@ export interface StandStepState {
 export const STAND_COMMENT_MAX_LENGTH = 2000;
 
 export interface ConfirmationChecklistState {
-  consultCommonDocuments: boolean;
   acknowledgedQuoteAndPricing: boolean;
   acceptedGeneralTerms: boolean;
   noSublease: boolean;

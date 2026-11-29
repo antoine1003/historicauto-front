@@ -177,17 +177,14 @@
         Montant qui sera débité : {{ registration.payment.nextCardPaymentAmountTtc | number: '1.2-2' }} € TTC
       </p>
       <p-button
-        label="Payer par carte bancaire"
+        label="Payer en ligne"
         icon="pi pi-credit-card"
         [loading]="formState.checkoutInProgress()"
         [disabled]="formState.checkoutInProgress()"
         (onClick)="payByCard()"
       />
       <p class="ef-help-text mt-3">
-        @if (registration.payment.bankIban && registration.payment.bankBic) {
-          Virement : IBAN {{ registration.payment.bankIban }} — SWIFT (BIC)
-          {{ registration.payment.bankBic }}.
-        }
+        Moyens de paiement : Carte Bancaire et prélèvement SEPA<br/>
         Pour tout autre moyen de paiement, contactez-nous.
       </p>
     </div>

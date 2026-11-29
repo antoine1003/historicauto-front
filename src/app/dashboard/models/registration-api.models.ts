@@ -62,6 +62,8 @@ export interface StandLineApiDto {
   unitPriceTtc: number;
   lineTotalTtc: number;
   vatRate: number;
+  /** Badges exposants inclus (surfaces) ; absent des anciennes réponses. */
+  includedBadges?: number | null;
   partition: PartitionDetailApiDto | null;
   structure: StructureDetailApiDto | null;
 }
@@ -81,7 +83,6 @@ export interface StandStepApiDto {
 
 export interface ConfirmationStepApiDto {
   checklist: {
-    consultCommonDocuments: boolean;
     acknowledgedQuoteAndPricing: boolean;
     acceptedGeneralTerms: boolean;
     noSublease: boolean;

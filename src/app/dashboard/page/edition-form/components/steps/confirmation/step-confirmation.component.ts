@@ -11,6 +11,8 @@ import { ConfirmationChecklistState } from '@app/dashboard/models/edition-form.m
 interface ChecklistItem {
   key: keyof ConfirmationChecklistState;
   text: string;
+  /** Affiche le lien vers les CGV de l'édition à la suite du texte. */
+  cgvLink?: boolean;
 }
 
 @Component({
@@ -25,9 +27,8 @@ export class StepConfirmationComponent {
   protected readonly today = new Date();
 
   protected readonly checklistItems: ChecklistItem[] = [
-    { key: 'consultCommonDocuments', text: "J'ai consulté les documents communs comme les CGV etc…" },
+    { key: 'acceptedGeneralTerms', text: "Je déclare avoir pris connaissance des conditions générales de vente et de participation et j'en accepte sans réserve toutes les clauses.", cgvLink: true },
     { key: 'acknowledgedQuoteAndPricing', text: "J'ai pris connaissance de toutes les options commandées et des tarifs associés et modalités de paiement." },
-    { key: 'acceptedGeneralTerms', text: "Je déclare avoir pris connaissance des conditions générales de vente et de participation et j'en accepte sans réserve toutes les clauses." },
     { key: 'noSublease', text: "Céder, même à titre gracieux, sous-louer, de quelque manière que ce soit l'emplacement est interdit et je l’accepte sans réserve." },
     { key: 'noStandSharing', text: "Je m'engage à ne pas mutualiser mon stand avec une autre entité et à ne pas promouvoir un tiers sans autorisation écrite de l’organisateur." },
     { key: 'cleanupCommitment', text: "Je m’engage à restituer l’espace loué dans son état initial libre de tous détritus, saletés, éléments collants, tâches, ..." },

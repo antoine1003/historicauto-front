@@ -29,4 +29,6 @@ export interface SharedDocumentItem {
   fileUrl: string | null;
   originalName: string | null;
   mimeType: string | null;
+  /** Document marqué CGV de l'édition (un seul par édition) : consultable dès l'étape Confirmation. */
+  isGeneralTerms: boolean;
 }

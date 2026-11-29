@@ -39,7 +39,16 @@
               (ngModelChange)="toggleItem(item.key, $event)"
               [disabled]="!formState.isConfirmationEditable()"
             />
-            <label [for]="item.key" class="text-sm text-[#1A1714]">{{ item.text }}</label>
+            <label [for]="item.key" class="text-sm text-[#1A1714]">
+              {{ item.text }}
+              @if (item.cgvLink && formState.generalTermsDocument(); as cgv) {
+                @if (cgv.fileUrl) {
+                  <a [href]="cgv.fileUrl" target="_blank" rel="noopener" class="text-[#B03A2E] underline whitespace-nowrap">
+                    <i class="pi pi-file-pdf mr-1"></i>Consulter les CGV
+                  </a>
+                }
+              }
+            </label>
           </div>
         }
       </div>

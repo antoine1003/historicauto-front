@@ -121,6 +121,9 @@ export class EditionFormStateService {
   readonly optionGroups = this.optionGroupsSignal.asReadonly();
   readonly catalogLoadFailed = this.catalogLoadFailedSignal.asReadonly();
   readonly sharedDocuments = this.sharedDocumentsSignal.asReadonly();
+
+  /** CGV de l'édition (au plus un document marqué côté back), ouvertes depuis l'étape Confirmation. */
+  readonly generalTermsDocument = computed(() => this.sharedDocumentsSignal().find((doc) => doc.isGeneralTerms) ?? null);
   readonly activeStep = this.activeStepSignal.asReadonly();
   readonly entityAutosaveStatus = this.entityAutosaveStatusSignal.asReadonly();
   readonly standAutosaveStatus = this.standAutosaveStatusSignal.asReadonly();
@@ -182,17 +185,13 @@ export class EditionFormStateService {
           // historique), sans réintroduire le bug "reg.readOnly ≈ pas DRAFT" (pas "édition passée").
           return reg.documents.some((doc) => doc.kind === 'quote') || reg.confirmation.confirmedAt !== null;
         case RegistrationStep.DOCUMENTS:
-          // Débloquée dès l'acceptation : c'est à partir de là que HA envoie des documents
-          // (documents publiés, documents communs, assurance RC). Avant la confirmation, le devis
-          // n'y figure pas (cf. StepDocumentsComponent.visibleDocuments) : il se consulte depuis
-          // l'onglet Confirmation. Un document publié par HA avant l'acceptation ouvre aussi
-          // l'onglet, pour que le lien de l'email « document disponible » y mène.
+          // Débloquée seulement une fois l'étape Confirmation passée. Avant, l'exposant ne peut
+          // consulter que les CGV, par le lien de l'étape Confirmation (cf. generalTermsDocument).
           // Ne suit PAS reg.readOnly : ce flag vaut true dès la soumission (SUBMITTED, WAITLISTED).
           return (
-            reg.status === RegistrationStatus.ACCEPTED ||
+            reg.confirmation.confirmedAt !== null ||
             reg.status === RegistrationStatus.CONFIRMED ||
-            reg.status === RegistrationStatus.COMPLETED ||
-            reg.documents.some((doc) => doc.kind !== 'quote' && doc.kind !== 'insurance')
+            reg.status === RegistrationStatus.COMPLETED
           );
         case RegistrationStep.PAYMENT:
           // Débloquée seulement après signature effective du devis (webhook Docuseal), pas dès la
