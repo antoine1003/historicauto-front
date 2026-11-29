@@ -140,6 +140,12 @@ export interface OptionDefinition {
   priceTtc: number;
   vatRate: number;
   sortOrder: number;
+  /** Option « surface libre » (> seuil) : surface, longueur et largeur saisies au lieu d'un pack. */
+  isCustomSurface: boolean;
+  /** Seuil de l'édition : la surface libre commence au-delà. Renseigné pour la surface libre seulement. */
+  customSurfaceMinSqm: number | null;
+  /** Une tranche complète de cette surface ajoute un badge. Renseigné pour la surface libre seulement. */
+  customSurfaceBadgeStepSqm: number | null;
 }
 
 /**
@@ -164,6 +170,59 @@ export interface PartitionDetailForm {
   /** Longueurs en mètres, de taille PARTITION_SEGMENT_COUNTS[layout]. */
   segments: number[];
   usageNotes: string | null;
+}
+
+/**
+ * Détail de la surface libre. Les trois champs sont `null` tant que l'exposant ne les a pas saisis
+ * (le serveur, lui, renvoie toujours des valeurs complètes ou `null` pour tout le détail).
+ */
+export interface SurfaceDetailForm {
+  lengthM: number | null;
+  widthM: number | null;
+  /** Surface entière en m², déduite de longueur × largeur (arrondie au supérieur) mais saisissable. */
+  surfaceSqm: number | null;
+}
+
+/** Miroir de RegistrationStandStepController::CUSTOM_SURFACE_MAX_SQM. */
+export const CUSTOM_SURFACE_MAX_SQM = 100_000;
+
+/** Miroir de RegistrationStandStepController::CUSTOM_SURFACE_MAX_DIMENSION_M. */
+export const CUSTOM_SURFACE_MAX_DIMENSION_M = 9_999;
+
+/** Seuil par défaut quand l'édition ne le précise pas (miroir de Edition::getCustomSurfaceMinSqm() ?? 81). */
+export const CUSTOM_SURFACE_DEFAULT_MIN_SQM = 81;
+
+/**
+ * Erreurs de saisie de la surface libre, miroir de validateSurface() côté serveur (qui fait foi).
+ * Liste vide = détail valide. `minSqm` est le seuil : la surface doit lui être strictement supérieure.
+ */
+export function customSurfaceErrors(surface: SurfaceDetailForm | null, minSqm: number | null): string[] {
+  const min = minSqm ?? CUSTOM_SURFACE_DEFAULT_MIN_SQM;
+  const errors: string[] = [];
+  const sqm = surface?.surfaceSqm ?? null;
+
+  if (sqm === null || !Number.isFinite(sqm)) {
+    errors.push('Indiquez la surface souhaitée, en m².');
+  } else if (!Number.isInteger(sqm)) {
+    errors.push('La surface doit être un nombre entier de m².');
+  } else if (sqm <= min) {
+    errors.push(`La surface libre doit être supérieure à ${min} m².`);
+  } else if (sqm > CUSTOM_SURFACE_MAX_SQM) {
+    errors.push(`La surface ne peut pas dépasser ${CUSTOM_SURFACE_MAX_SQM} m².`);
+  }
+
+  for (const [label, value] of [
+    ['longueur', surface?.lengthM ?? null],
+    ['largeur', surface?.widthM ?? null],
+  ] as const) {
+    if (value === null || !Number.isFinite(value) || value <= 0) {
+      errors.push(`Indiquez une ${label} strictement positive.`);
+    } else if (value > CUSTOM_SURFACE_MAX_DIMENSION_M) {
+      errors.push(`La ${label} ne peut pas dépasser ${CUSTOM_SURFACE_MAX_DIMENSION_M} m.`);
+    }
+  }
+
+  return errors;
 }
 
 /** Photo ou plan de barnum / structure déjà enregistré côté serveur. */
@@ -227,12 +286,16 @@ export interface StandLine {
   /** Badges exposants inclus dans la ligne (surfaces), `null`/absent sinon. */
   includedBadges?: number | null;
   partition: PartitionDetailForm | null;
+  /** Détail de la surface libre, `null` pour toute autre ligne. */
+  surface?: SurfaceDetailForm | null;
 }
 
 export interface StandStepState {
   /** Quantité retenue par identifiant d'option. Une option absente n'est pas commandée. */
   selections: Record<string, number>;
   partition: PartitionDetailForm | null;
+  /** Détail de la surface libre ; `null` tant qu'elle n'est pas retenue. */
+  surface: SurfaceDetailForm | null;
   /** `null` tant que l'exposant n'a rien saisi pour le barnum, ou s'il ne l'a pas coché. */
   structure: StructureDetailForm | null;
   /**
@@ -358,6 +421,7 @@ export interface StandStepPayload {
   /** `null` pour les groupes à quantité dérivée : le serveur la recalcule de toute façon. */
   selections: Record<string, number | null>;
   partition: PartitionDetailForm | null;
+  surface: SurfaceDetailForm | null;
   structure: { characteristics: string | null } | null;
   comment: string | null;
 }

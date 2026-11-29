@@ -31,15 +31,111 @@
               />
               <label [for]="option.id" class="ef-option-label">
                 {{ option.label }}
-                @if (option.includedBadges) {
+                @if (option.includedBadges && !option.isCustomSurface) {
                   <span class="ef-muted">+ {{ option.includedBadges }} badges exposants</span>
                 }
               </label>
             </div>
-            <span class="ef-option-price">{{ option.priceTtc | number: '1.2-2' }} € TTC</span>
+            @if (option.isCustomSurface) {
+              <span class="ef-option-price">{{ option.priceTtc | number: '1.2-2' }} € TTC / m²</span>
+            } @else {
+              <span class="ef-option-price">{{ option.priceTtc | number: '1.2-2' }} € TTC</span>
+            }
           </div>
         }
       </div>
+
+      @if (customSurface(); as custom) {
+        <div class="mt-4 border-l-2 border-[#1A1714]/20 pl-4">
+          <div class="flex flex-wrap items-start gap-6">
+            <div class="flex flex-col gap-3">
+              <div class="flex flex-wrap items-end gap-4">
+                <div class="flex flex-col gap-1">
+                  <label for="customSurfaceSqm" class="text-sm">
+                    Surface (m²)
+                    <i
+                      class="pi pi-info-circle ml-1 cursor-help"
+                      pTooltip="surface sous réserve des contraintes d'implantation"
+                      tooltipPosition="top"
+                      tabindex="0"
+                      aria-label="surface sous réserve des contraintes d'implantation"
+                    ></i>
+                  </label>
+                  <p-input-number
+                    inputId="customSurfaceSqm"
+                    [ngModel]="surfaceDetail()?.surfaceSqm ?? null"
+                    [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="setSurfaceSqm($event)"
+                    [min]="surfaceMinInput()"
+                    [max]="surfaceMaxSqm"
+                    [maxFractionDigits]="0"
+                    [useGrouping]="false"
+                    [disabled]="formState.isReadOnly()"
+                    inputStyleClass="w-28 text-center"
+                  />
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="customSurfaceLength" class="text-sm">Longueur (m)</label>
+                  <p-input-number
+                    inputId="customSurfaceLength"
+                    [ngModel]="surfaceDetail()?.lengthM ?? null"
+                    [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="setSurfaceLength($event)"
+                    [min]="0"
+                    [max]="surfaceMaxDimension"
+                    [maxFractionDigits]="2"
+                    [useGrouping]="false"
+                    [disabled]="formState.isReadOnly()"
+                    inputStyleClass="w-24 text-center"
+                  />
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="customSurfaceWidth" class="text-sm">Largeur (m)</label>
+                  <p-input-number
+                    inputId="customSurfaceWidth"
+                    [ngModel]="surfaceDetail()?.widthM ?? null"
+                    [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="setSurfaceWidth($event)"
+                    [min]="0"
+                    [max]="surfaceMaxDimension"
+                    [maxFractionDigits]="2"
+                    [useGrouping]="false"
+                    [disabled]="formState.isReadOnly()"
+                    inputStyleClass="w-24 text-center"
+                  />
+                </div>
+              </div>
+              <p class="ef-help-text">
+                Saisir la longueur et la largeur calcule la surface (arrondie au m² supérieur).
+              </p>
+            </div>
+
+            <div class="ef-summary-card min-w-56">
+              <p class="ef-muted mb-1 text-sm font-semibold uppercase tracking-wide">Votre surface</p>
+              @if (customSurfacePreview(); as preview) {
+                <p>
+                  {{ preview.priceTtc | number: '1.2-2' }} € TTC
+                  <span class="ef-muted">(dont {{ preview.priceHt | number: '1.2-2' }} € HT)</span>
+                </p>
+                @if (preview.badges > 0) {
+                  <p class="ef-muted text-sm">
+                    + {{ preview.badges }} {{ preview.badges > 1 ? 'badges exposants' : 'badge exposant' }}
+                  </p>
+                }
+                <p class="ef-help-text mt-2">Aperçu : le total définitif est calculé à l'enregistrement.</p>
+              } @else {
+                <p class="ef-help-text">Renseignez une surface valide pour voir le prix.</p>
+              }
+            </div>
+          </div>
+
+          @if (showErrors()) {
+            @for (error of formState.surfaceErrors(); track error) {
+              <p class="ef-field-error mt-2">{{ error }}</p>
+            }
+          }
+        </div>
+      }
     </div>
   }
 

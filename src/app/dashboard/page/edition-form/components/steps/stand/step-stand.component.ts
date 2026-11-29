@@ -11,12 +11,16 @@ import { FileUpload, FileUploadModule } from 'primeng/fileupload';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
 import { MessageModule } from 'primeng/message';
+import { TooltipModule } from 'primeng/tooltip';
 import { ValidatableFormStep } from '@app/dashboard/models/validatable-form-step';
 import { EditionFormStateService } from '@app/dashboard/services/edition-form-state.service';
 import { OptionsRecapComponent } from '@app/dashboard/components/options-recap/options-recap.component';
 import {
   OptionGroupBehaviour,
   OptionGroupDefinition,
+  CUSTOM_SURFACE_DEFAULT_MIN_SQM,
+  CUSTOM_SURFACE_MAX_DIMENSION_M,
+  CUSTOM_SURFACE_MAX_SQM,
   OptionInputType,
   PARTITION_LAYOUT_LABELS,
   PARTITION_SEGMENT_COUNTS,
@@ -27,6 +31,7 @@ import {
   STRUCTURE_ACCEPTED_MIME_TYPES,
   STRUCTURE_MAX_ATTACHMENTS,
   StructureDetailForm,
+  SurfaceDetailForm,
 } from '@app/dashboard/models/edition-form.models';
 import { safeReturnUrl } from '@app/core/guards/auth.guard';
 
@@ -43,6 +48,7 @@ import { safeReturnUrl } from '@app/core/guards/auth.guard';
     InputNumberModule,
     TextareaModule,
     MessageModule,
+    TooltipModule,
     FileUploadModule,
     ConfirmDialogModule,
     OptionsRecapComponent,
@@ -153,9 +159,50 @@ export class StepStandComponent implements ValidatableFormStep {
       : [],
   );
 
+  protected readonly surfaceMaxSqm = CUSTOM_SURFACE_MAX_SQM;
+  protected readonly surfaceMaxDimension = CUSTOM_SURFACE_MAX_DIMENSION_M;
+
+  /** Option « surface libre » retenue, ou `null`. */
+  protected readonly customSurface = this.formState.customSurfaceOption;
+
+  protected readonly surfaceMinInput = computed<number>(
+    () => (this.customSurface()?.customSurfaceMinSqm ?? CUSTOM_SURFACE_DEFAULT_MIN_SQM) + 1,
+  );
+
+  protected readonly surfaceDetail = computed<SurfaceDetailForm | null>(
+    () => this.formState.registration()?.stand.surface ?? null,
+  );
+
+  /**
+   * Aperçu local, même formule que le serveur : `ceil(arrondi2(surface × prix TTC au m²))`, et un
+   * badge par tranche complète au-delà du seuil. Absent tant que la saisie est invalide ; le total
+   * définitif reste celui calculé à l'enregistrement.
+   */
+  protected readonly customSurfacePreview = computed<{ priceTtc: number; priceHt: number; badges: number } | null>(
+    () => {
+      const option = this.customSurface();
+      const surface = this.surfaceDetail()?.surfaceSqm ?? null;
+      if (option === null || surface === null || this.formState.surfaceErrors().length > 0) {
+        return null;
+      }
+
+      const min = option.customSurfaceMinSqm ?? CUSTOM_SURFACE_DEFAULT_MIN_SQM;
+      const step = option.customSurfaceBadgeStepSqm ?? 36;
+      const priceTtc = Math.ceil(Math.round(surface * option.priceTtc * 100) / 100);
+      const extraBadges = step > 0 ? Math.max(0, Math.floor((surface - min) / step)) : 0;
+
+      return {
+        priceTtc,
+        priceHt: priceTtc / (1 + option.vatRate),
+        badges: (option.includedBadges ?? 0) + extraBadges,
+      };
+    },
+  );
+
   protected readonly isValid = computed<boolean>(
     () =>
       this.formState.missingRequiredGroups().length === 0 &&
+      this.formState.surfaceErrors().length === 0 &&
       this.partitionErrors().length === 0 &&
       this.structureErrors().length === 0 &&
       !this.formState.catalogLoadFailed(),
@@ -238,6 +285,36 @@ export class StepStandComponent implements ValidatableFormStep {
     return bytes >= 1024 * 1024
       ? `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} Mo`
       : `${Math.max(1, Math.round(bytes / 1024))} Ko`;
+  }
+
+  private patchSurface(patch: Partial<SurfaceDetailForm>): void {
+    const current = this.surfaceDetail() ?? { lengthM: null, widthM: null, surfaceSqm: null };
+    this.formState.setSurfaceDetail({ ...current, ...patch });
+  }
+
+  protected setSurfaceSqm(value: number | null): void {
+    this.patchSurface({ surfaceSqm: value });
+  }
+
+  /** Saisir longueur et largeur déduit la surface ; l'inverse ne touche pas aux dimensions. */
+  protected setSurfaceLength(value: number | null): void {
+    this.setDimensions({ lengthM: value });
+  }
+
+  protected setSurfaceWidth(value: number | null): void {
+    this.setDimensions({ widthM: value });
+  }
+
+  private setDimensions(patch: { lengthM?: number | null; widthM?: number | null }): void {
+    const current = this.surfaceDetail();
+    const lengthM = patch.lengthM !== undefined ? patch.lengthM : (current?.lengthM ?? null);
+    const widthM = patch.widthM !== undefined ? patch.widthM : (current?.widthM ?? null);
+    const derived =
+      lengthM !== null && widthM !== null && lengthM > 0 && widthM > 0
+        ? Math.ceil(Math.round(lengthM * widthM * 100) / 100)
+        : null;
+
+    this.patchSurface({ lengthM, widthM, ...(derived !== null ? { surfaceSqm: derived } : {}) });
   }
 
   protected segmentAt(index: number): number {

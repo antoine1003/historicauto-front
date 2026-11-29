@@ -38,6 +38,12 @@ export interface PartitionDetailApiDto {
   usageNotes: string | null;
 }
 
+export interface SurfaceDetailApiDto {
+  lengthM: number;
+  widthM: number;
+  surfaceSqm: number;
+}
+
 export interface StructureAttachmentApiDto {
   id: string;
   originalName: string;
@@ -65,12 +71,14 @@ export interface StandLineApiDto {
   /** Badges exposants inclus (surfaces) ; absent des anciennes réponses. */
   includedBadges?: number | null;
   partition: PartitionDetailApiDto | null;
+  surface?: SurfaceDetailApiDto | null;
   structure: StructureDetailApiDto | null;
 }
 
 export interface StandStepApiDto {
   selections: Record<string, number>;
   partition: PartitionDetailApiDto | null;
+  surface?: SurfaceDetailApiDto | null;
   structure: StructureDetailApiDto | null;
   /** Même forme que les pièces jointes du barnum. */
   partitionAttachments?: StructureAttachmentApiDto[];
@@ -172,6 +180,9 @@ export interface OptionPriceApiDto {
   priceTtc: number;
   vatRate: number;
   sortOrder: number;
+  isCustomSurface?: boolean;
+  customSurfaceMinSqm?: number | null;
+  customSurfaceBadgeStepSqm?: number | null;
 }
 
 export interface OptionGroupApiDto {

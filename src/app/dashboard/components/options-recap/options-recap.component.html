@@ -21,13 +21,20 @@
           @if (line.includedBadges) {
             <br />
             <span class="ef-muted text-sm">
-              + {{ line.includedBadges * line.quantity | number: '1.0-0' }}
-              {{ line.includedBadges * line.quantity > 1 ? 'badges exposants' : 'badge exposant' }}
+              + {{ badgeCount(line) | number: '1.0-0' }}
+              {{ badgeCount(line) > 1 ? 'badges exposants' : 'badge exposant' }}
             </span>
           }
           @if (partitionSummary(line); as summary) {
             <br />
             <span class="ef-muted text-sm">{{ summary }}</span>
+          }
+          @if (line.surface; as surface) {
+            <br />
+            <span class="ef-muted text-sm">
+              {{ surface.lengthM | number: '1.0-2' }} m × {{ surface.widthM | number: '1.0-2' }} m —
+              {{ surface.surfaceSqm | number: '1.0-0' }} m²
+            </span>
           }
           @if (line.partition?.usageNotes; as notes) {
             <br />

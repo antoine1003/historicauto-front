@@ -6,11 +6,13 @@ import { MessageService } from 'primeng/api';
 import { environment } from '../../../environments/environment';
 import {
   AutosaveStatus,
+  customSurfaceErrors,
   DocumentItem,
   EditionRegistrationState,
   EntityStepPayload,
   EntityStepState,
   NewManagerPayload,
+  OptionDefinition,
   OptionGroupBehaviour,
   OptionGroupDefinition,
   OrderSummary,
@@ -21,6 +23,7 @@ import {
   StandManagerForm,
   StandStepPayload,
   StandStepState,
+  SurfaceDetailForm,
   PARTITION_MAX_ATTACHMENTS,
   STRUCTURE_MAX_ATTACHMENTS,
   STRUCTURE_MAX_FILE_SIZE_BYTES,
@@ -284,6 +287,37 @@ export class EditionFormStateService {
     return this.optionGroups().filter(
       (group) => group.isRequired && !group.options.some((option) => (selections[option.id] ?? 0) > 0),
     );
+  });
+
+  /** Option « surface libre » actuellement retenue, `null` si un pack (ou rien) est choisi. */
+  readonly customSurfaceOption = computed<OptionDefinition | null>(() => {
+    const selections = this.state()?.stand.selections ?? {};
+
+    for (const group of this.optionGroups()) {
+      if (group.behaviour !== OptionGroupBehaviour.SURFACE) {
+        continue;
+      }
+      const option = group.options.find((candidate) => candidate.isCustomSurface && (selections[candidate.id] ?? 0) > 0);
+      if (option) {
+        return option;
+      }
+    }
+
+    return null;
+  });
+
+  /**
+   * Erreurs de saisie de la surface libre (surface entière > seuil, longueur et largeur > 0),
+   * vides tant qu'elle n'est pas retenue. À afficher dans l'étape Stand et à exiger pour la
+   * validité de l'étape ; la sauvegarde auto, elle, se retient tant que cette liste n'est pas vide.
+   */
+  readonly surfaceErrors = computed<string[]>(() => {
+    const option = this.customSurfaceOption();
+    if (option === null) {
+      return [];
+    }
+
+    return customSurfaceErrors(this.state()?.stand.surface ?? null, option.customSurfaceMinSqm);
   });
 
   /**
@@ -669,7 +703,13 @@ export class EditionFormStateService {
         selections[optionId] = 1;
       }
 
-      return { stand: { ...reg.stand, selections } };
+      // Hors surface libre, plus de détail de surface : le serveur le supprimerait de toute façon.
+      const keepsCustomSurface =
+        group.behaviour === OptionGroupBehaviour.SURFACE &&
+        group.options.some((option) => option.id === optionId && option.isCustomSurface);
+      const surface = keepsCustomSurface || group.behaviour !== OptionGroupBehaviour.SURFACE ? reg.stand.surface : null;
+
+      return { stand: { ...reg.stand, selections, surface } };
     });
     this.scheduleStandAutosave();
   }
@@ -707,6 +747,16 @@ export class EditionFormStateService {
 
   setPartitionDetail(partition: PartitionDetailForm | null): void {
     this.patchLocalState((reg) => ({ stand: { ...reg.stand, partition } }));
+    this.scheduleStandAutosave();
+  }
+
+  /**
+   * Détail de la surface libre (surface, longueur, largeur), saisi localement. Tant qu'il est
+   * invalide alors que la surface libre est retenue, la sauvegarde auto se retient (cf.
+   * isStandPayloadSendable) ; la saisie n'est jamais écrasée par la réponse du serveur.
+   */
+  setSurfaceDetail(surface: SurfaceDetailForm | null): void {
+    this.patchLocalState((reg) => ({ stand: { ...reg.stand, surface } }));
     this.scheduleStandAutosave();
   }
 
@@ -1307,6 +1357,9 @@ export class EditionFormStateService {
     const payload: StandStepPayload = {
       selections: reg.stand.selections,
       partition: reg.stand.partition,
+      // Envoyé tel quel : isStandPayloadSendable() a déjà écarté un détail invalide si la surface
+      // libre est retenue ; sinon le serveur ignore ce champ.
+      surface: reg.stand.surface,
       structure: reg.stand.structure ? { characteristics: reg.stand.structure.characteristics } : null,
       comment: reg.stand.comment,
     };
@@ -1596,6 +1649,7 @@ export class EditionFormStateService {
     return {
       selections: dto.selections,
       partition: dto.partition as StandStepState['partition'],
+      surface: dto.surface ?? null,
       structure: dto.structure
         ? {
             characteristics: dto.structure.characteristics,
@@ -1613,6 +1667,11 @@ export class EditionFormStateService {
 
   /** Miroir de la validation serveur du bloc cloison (RegistrationStandStepController). */
   private isStandPayloadSendable(stand: StandStepState): boolean {
+    // Surface libre retenue sans détail valide : le serveur répond 400. Même retenue que les cloisons.
+    if (this.surfaceErrors().length > 0) {
+      return false;
+    }
+
     const partitionGroup = this.optionGroups().find(
       (group) => group.behaviour === OptionGroupBehaviour.PARTITION,
     );

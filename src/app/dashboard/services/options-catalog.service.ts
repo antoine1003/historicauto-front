@@ -71,5 +71,8 @@ function toOptionDefinition(dto: OptionPriceApiDto): OptionDefinition {
     priceTtc: dto.priceTtc,
     vatRate: dto.vatRate,
     sortOrder: dto.sortOrder,
+    isCustomSurface: dto.isCustomSurface ?? false,
+    customSurfaceMinSqm: dto.customSurfaceMinSqm ?? null,
+    customSurfaceBadgeStepSqm: dto.customSurfaceBadgeStepSqm ?? null,
   };
 }

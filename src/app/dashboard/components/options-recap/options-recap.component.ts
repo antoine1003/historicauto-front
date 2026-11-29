@@ -60,6 +60,14 @@ export class OptionsRecapComponent {
     return sections;
   });
 
+  /**
+   * Badges d'une ligne. Une surface libre porte déjà le total (base + tranches) : le multiplier par
+   * sa quantité (= la surface en m²) donnerait des centaines de badges. Un pack, lui, est compté par pack.
+   */
+  protected badgeCount(line: StandLine): number {
+    return line.surface ? (line.includedBadges ?? 0) : (line.includedBadges ?? 0) * line.quantity;
+  }
+
   protected partitionSummary(line: StandLine): string | null {
     if (line.partition === null) {
       return null;
