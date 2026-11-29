@@ -10,7 +10,7 @@ import { RegistrationStatus } from '@app/dashboard/models/edition-form.models';
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
   card: 'Carte bancaire',
-  transfer: 'Virement',
+  direct_debit: 'Prélèvement SEPA',
   cheque: 'Chèque',
   cash: 'Espèces',
 };
