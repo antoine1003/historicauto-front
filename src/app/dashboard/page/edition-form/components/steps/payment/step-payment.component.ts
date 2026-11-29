@@ -1,3 +1,4 @@
+import { FLAT_VAT_RATE, ttcToHt } from '@app/core/utils/vat.util';
 import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
@@ -29,6 +30,9 @@ const EPSILON = 0.005;
 })
 export class StepPaymentComponent {
   protected readonly formState = inject(EditionFormStateService);
+
+  protected readonly flatVatRate = FLAT_VAT_RATE;
+  protected readonly ttcToHt = ttcToHt;
 
   protected readonly hasDiscount = computed(() => (this.formState.registration()?.payment.discountPercent ?? 0) > 0);
 

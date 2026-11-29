@@ -89,13 +89,19 @@
 
       <div class="ef-summary-row">
         <span>Frais de dossier</span>
-        <span>{{ registration.payment.fileFeeTtc | number: '1.2-2' }} € TTC</span>
+        <span>
+          {{ formState.orderSummary()?.fees?.[0]?.amountHt ?? 0 | number: '1.2-2' }} € HT
+          <span class="ef-muted text-sm">· {{ registration.payment.fileFeeTtc | number: '1.2-2' }} € TTC</span>
+        </span>
       </div>
 
       @if (registration.payment.additionalFeeTtc !== 0) {
         <div class="ef-summary-row">
           <span>{{ registration.payment.additionalFeeLabel }}</span>
-          <span>{{ registration.payment.additionalFeeTtc | number: '1.2-2' }} € TTC</span>
+          <span>
+            {{ formState.orderSummary()?.fees?.[1]?.amountHt ?? 0 | number: '1.2-2' }} € HT
+            <span class="ef-muted text-sm">· {{ registration.payment.additionalFeeTtc | number: '1.2-2' }} € TTC</span>
+          </span>
         </div>
       }
 
@@ -116,13 +122,26 @@
                 </span>
               }
             </span>
-            <span>{{ extra.lineTotalTtc | number: '1.2-2' }} € TTC</span>
+            <span>
+              {{ ttcToHt(extra.lineTotalTtc, flatVatRate) | number: '1.2-2' }} € HT
+              <span class="ef-muted text-sm">· {{ extra.lineTotalTtc | number: '1.2-2' }} € TTC</span>
+            </span>
           </div>
         }
       }
 
+      <div class="ef-summary-row">
+        <span>Total de la commande HT (frais compris)</span>
+        <span>{{ formState.orderSummary()?.orderTotalHt ?? 0 | number: '1.2-2' }} € HT</span>
+      </div>
+
+      <div class="ef-summary-row">
+        <span class="ef-muted">TVA</span>
+        <span class="ef-muted">{{ formState.orderSummary()?.orderVatTtc ?? 0 | number: '1.2-2' }} €</span>
+      </div>
+
       <div class="ef-summary-row ef-summary-row--total">
-        <span>Total de la commande (frais compris)</span>
+        <span>Total de la commande TTC (frais compris)</span>
         <span>{{ orderTotalTtc() | number: '1.2-2' }} € TTC</span>
       </div>
 

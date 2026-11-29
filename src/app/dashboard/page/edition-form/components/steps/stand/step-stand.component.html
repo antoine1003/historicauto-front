@@ -37,9 +37,9 @@
               </label>
             </div>
             @if (option.isCustomSurface) {
-              <span class="ef-option-price">{{ option.priceTtc | number: '1.2-2' }} € TTC / m²</span>
+              <span class="ef-option-price">{{ ht(option.priceTtc, option.vatRate) | number: '1.2-2' }} € HT / m² <span class="ef-muted text-sm">· {{ option.priceTtc | number: '1.2-2' }} € TTC</span></span>
             } @else {
-              <span class="ef-option-price">{{ option.priceTtc | number: '1.2-2' }} € TTC</span>
+              <span class="ef-option-price">{{ ht(option.priceTtc, option.vatRate) | number: '1.2-2' }} € HT <span class="ef-muted text-sm">· {{ option.priceTtc | number: '1.2-2' }} € TTC</span></span>
             }
           </div>
         }
@@ -183,7 +183,8 @@
 
                 <div class="flex items-center gap-3">
                   <span class="ef-option-price">
-                    {{ option.priceTtc | number: '1.2-2' }} € TTC{{ option.unit ? ' / ' + option.unit : '' }}
+                    {{ ht(option.priceTtc, option.vatRate) | number: '1.2-2' }} € HT{{ option.unit ? ' / ' + option.unit : '' }}
+                    <span class="ef-muted text-sm">· {{ option.priceTtc | number: '1.2-2' }} € TTC</span>
                   </span>
                   @if (group.inputType === OptionInputType.NUMBER) {
                     <p-input-number

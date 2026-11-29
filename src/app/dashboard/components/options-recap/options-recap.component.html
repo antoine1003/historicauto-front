@@ -16,7 +16,7 @@
           {{ line.label }}
           <span class="ef-muted">
             — {{ line.quantity | number: '1.0-2' }}{{ line.unit ? ' ' + line.unit : '' }}
-            × {{ line.unitPriceTtc | number: '1.2-2' }} €
+            × {{ ht(line.unitPriceTtc, line.vatRate) | number: '1.2-2' }} € HT
           </span>
           @if (line.includedBadges) {
             <br />
@@ -41,7 +41,11 @@
             <span class="ef-muted text-sm italic">{{ notes }}</span>
           }
         </span>
-        <span>{{ line.lineTotalTtc | number: '1.2-2' }} € TTC</span>
+        <span class="text-right">
+          {{ ht(line.lineTotalTtc, line.vatRate) | number: '1.2-2' }} € HT
+          <br />
+          <span class="ef-muted text-sm">{{ line.lineTotalTtc | number: '1.2-2' }} € TTC</span>
+        </span>
       </div>
     }
   }
@@ -60,7 +64,7 @@
     @for (fee of order.fees; track fee.label) {
       <div class="ef-summary-row">
         <span>{{ fee.label }}</span>
-        <span>{{ fee.amountTtc | number: '1.2-2' }} € TTC</span>
+        <span>{{ fee.amountHt | number: '1.2-2' }} € HT <span class="ef-muted text-sm">· {{ fee.amountTtc | number: '1.2-2' }} € TTC</span></span>
       </div>
     }
     @if (order.extrasTtc !== 0) {
@@ -71,26 +75,32 @@
     }
 
     <div class="ef-summary-row ef-summary-row--total">
-      <span>Total de votre commande (frais compris)</span>
-      <span>{{ order.orderTotalTtc | number: '1.2-2' }} € TTC</span>
+      <span>Total de votre commande HT (frais compris)</span>
+      <span>{{ order.orderTotalHt | number: '1.2-2' }} € HT</span>
     </div>
 
-    <!-- La TVA est calculée par le serveur sur les lignes : elle ne correspond plus au montant retenu
-         quand celui-ci est fixé par le devis. -->
-    @if (!order.standFixed) {
-      <div class="ef-summary-row">
-        <span class="ef-muted">dont TVA sur les options</span>
-        <span class="ef-muted">{{ totalVat() | number: '1.2-2' }} €</span>
-      </div>
-    }
+    <div class="ef-summary-row">
+      <span class="ef-muted">TVA</span>
+      <span class="ef-muted">{{ order.orderVatTtc | number: '1.2-2' }} €</span>
+    </div>
+
+    <div class="ef-summary-row ef-summary-row--total">
+      <span>Total de votre commande TTC (frais compris)</span>
+      <span>{{ order.orderTotalTtc | number: '1.2-2' }} € TTC</span>
+    </div>
 
     <div class="ef-summary-row">
       <span>Acompte estimé ({{ order.depositRatePercent | number: '1.0-2' }} %)</span>
       <span>{{ order.depositTtc | number: '1.2-2' }} € TTC</span>
     </div>
   } @else if (showTotals()) {
+    <div class="ef-summary-row">
+      <span>Total du stand HT</span>
+      <span>{{ totalTtc() - totalVat() | number: '1.2-2' }} € HT</span>
+    </div>
+
     <div class="ef-summary-row ef-summary-row--total">
-      <span>Total du stand</span>
+      <span>Total du stand TTC</span>
       <span>{{ totalTtc() | number: '1.2-2' }} € TTC</span>
     </div>
 

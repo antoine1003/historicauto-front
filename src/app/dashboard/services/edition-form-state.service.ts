@@ -29,6 +29,7 @@ import {
   STRUCTURE_MAX_FILE_SIZE_BYTES,
   StructureAttachment,
 } from '../models/edition-form.models';
+import { FLAT_VAT_RATE, ttcToHt } from '@app/core/utils/vat.util';
 import { RegistrationService } from '@app/shared/services/registration.service';
 import { DocumentService } from '@app/shared/services/document.service';
 import { DocumentSummary, SharedDocumentItem } from '@app/core/models/document.model';
@@ -250,12 +251,29 @@ export class EditionFormStateService {
     }
     const standTtc = reg.payment.standTotalFixed ? reg.payment.standTotalTtc : reg.stand.totalTtc;
     const discountTtc = standTtc * (reg.payment.discountPercent / 100);
-    const fees = [{ label: 'Frais de dossier', amountTtc: reg.payment.fileFeeTtc }];
+    const fees = [
+      { label: 'Frais de dossier', amountTtc: reg.payment.fileFeeTtc, amountHt: ttcToHt(reg.payment.fileFeeTtc, FLAT_VAT_RATE) },
+    ];
     if (reg.payment.additionalFeeTtc !== 0) {
-      fees.push({ label: reg.payment.additionalFeeLabel, amountTtc: reg.payment.additionalFeeTtc });
+      fees.push({
+        label: reg.payment.additionalFeeLabel,
+        amountTtc: reg.payment.additionalFeeTtc,
+        amountHt: ttcToHt(reg.payment.additionalFeeTtc, FLAT_VAT_RATE),
+      });
     }
     const extrasTtc = reg.payment.extraOptions.reduce((sum, extra) => sum + extra.lineTotalTtc, 0);
     const orderTotalTtc = standTtc - discountTtc + fees.reduce((sum, fee) => sum + fee.amountTtc, 0) + extrasTtc;
+
+    // HT d'affichage. Les lignes d'options portent leur taux : leur TVA vient du serveur
+    // (stand.totalVat). Un total du stand fixé par un devis ne vaut pas la somme des lignes : on lui
+    // applique la part de HT des lignes. Frais et prestations n'ont pas de taux propre : 20 %.
+    const optionsTtc = reg.stand.totalTtc;
+    const optionsHtShare = optionsTtc > 0 ? (optionsTtc - reg.stand.totalVat) / optionsTtc : 1 / (1 + FLAT_VAT_RATE);
+    const standHt = reg.payment.standTotalFixed ? standTtc * optionsHtShare : optionsTtc - reg.stand.totalVat;
+    const orderTotalHt =
+      standHt * (1 - reg.payment.discountPercent / 100) +
+      fees.reduce((sum, fee) => sum + fee.amountHt, 0) +
+      ttcToHt(extrasTtc, FLAT_VAT_RATE);
 
     return {
       standTtc,
@@ -265,6 +283,8 @@ export class EditionFormStateService {
       fees,
       extrasTtc,
       orderTotalTtc,
+      orderTotalHt,
+      orderVatTtc: orderTotalTtc - orderTotalHt,
       depositRatePercent: reg.payment.depositRatePercent,
       depositTtc: orderTotalTtc * (reg.payment.depositRatePercent / 100),
     };

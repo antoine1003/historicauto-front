@@ -265,9 +265,12 @@ export interface OrderSummary {
   discountPercent: number;
   /** Montant retiré par la remise (positif). */
   discountTtc: number;
-  fees: { label: string; amountTtc: number }[];
+  fees: { label: string; amountTtc: number; amountHt: number }[];
   extrasTtc: number;
   orderTotalTtc: number;
+  /** Affichage seulement : total HT de la commande et TVA qui en découle (TTC − HT). */
+  orderTotalHt: number;
+  orderVatTtc: number;
   depositRatePercent: number;
   depositTtc: number;
 }

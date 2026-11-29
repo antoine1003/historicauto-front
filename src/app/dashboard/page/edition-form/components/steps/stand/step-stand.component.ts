@@ -1,3 +1,4 @@
+import { ttcToHt } from '@app/core/utils/vat.util';
 import { Component, computed, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -66,6 +67,11 @@ export class StepStandComponent implements ValidatableFormStep {
   protected readonly OptionGroupBehaviour = OptionGroupBehaviour;
   protected readonly partitionLayouts = Object.values(PartitionLayout);
   protected readonly layoutLabels = PARTITION_LAYOUT_LABELS;
+  /** HT d'un prix TTC du catalogue, pour l'affichage. */
+  protected ht(ttc: number, vatRate: number): number {
+    return ttcToHt(ttc, vatRate);
+  }
+
   protected readonly commentMaxLength = STAND_COMMENT_MAX_LENGTH;
 
   /** Les erreurs ne s'affichent qu'après une tentative de navigation ou d'envoi. */

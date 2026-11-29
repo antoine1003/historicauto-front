@@ -1,5 +1,6 @@
 import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { ttcToHt } from '@app/core/utils/vat.util';
 import { OrderSummary, PARTITION_LAYOUT_LABELS, StandLine } from '@app/dashboard/models/edition-form.models';
 
 interface RecapSection {
@@ -66,6 +67,11 @@ export class OptionsRecapComponent {
    */
   protected badgeCount(line: StandLine): number {
     return line.surface ? (line.includedBadges ?? 0) : (line.includedBadges ?? 0) * line.quantity;
+  }
+
+  /** HT d'une somme TTC, pour l'affichage (le serveur reste la référence). */
+  protected ht(ttc: number, vatRate: number): number {
+    return ttcToHt(ttc, vatRate);
   }
 
   protected partitionSummary(line: StandLine): string | null {
