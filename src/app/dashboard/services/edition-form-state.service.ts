@@ -439,7 +439,7 @@ export class EditionFormStateService {
               ? {
                   severity: 'success',
                   summary: 'Paiement en cours de confirmation',
-                  detail: 'Votre règlement a bien été transmis à Stripe. Le solde sera mis à jour dès sa confirmation.',
+                  detail: 'Votre règlement a bien été transmis à Stripe. Le solde sera mis à jour dès sa confirmation ; pour un virement, à la réception des fonds (quelques jours).',
                 }
               : {
                   severity: 'warn',

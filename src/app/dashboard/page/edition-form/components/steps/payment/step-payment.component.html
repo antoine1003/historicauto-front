@@ -193,10 +193,10 @@
     <div class="ef-panel mt-6">
       <h2 class="ef-section-title">Régler en ligne</h2>
       <p class="ef-help-text mb-3">
-        Montant qui sera débité : {{ registration.payment.nextCardPaymentAmountTtc | number: '1.2-2' }} € TTC
+        Montant à régler : {{ registration.payment.nextCardPaymentAmountTtc | number: '1.2-2' }} € TTC
       </p>
       <p-button
-        label="Payer en ligne"
+        label="Payer"
         icon="pi pi-credit-card"
         [loading]="formState.checkoutInProgress()"
         [disabled]="formState.checkoutInProgress()"
