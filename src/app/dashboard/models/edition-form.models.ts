@@ -291,6 +291,8 @@ export interface StandLine {
   partition: PartitionDetailForm | null;
   /** Détail de la surface libre, `null` pour toute autre ligne. */
   surface?: SurfaceDetailForm | null;
+  /** Caractéristiques saisies pour le barnum / la structure, `null` pour toute autre ligne. */
+  structure?: { characteristics: string | null } | null;
 }
 
 export interface StandStepState {
