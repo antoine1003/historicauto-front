@@ -146,7 +146,11 @@
       </div>
 
       <div class="ef-summary-row">
-        <span>Acompte {{ registration.payment.depositRatePercent }} % à payer</span>
+        <span>
+          Acompte {{ registration.payment.depositRatePercent }} %{{
+            paymentState() === 'deposit' || paymentState() === 'settled' ? '' : ' à payer'
+          }}
+        </span>
         <span>{{ depositDueTtc() | number: '1.2-2' }} € TTC</span>
       </div>
 
