@@ -10,6 +10,7 @@ import { MultiSelectModule } from 'primeng/multiselect';
 import { CheckboxModule } from 'primeng/checkbox';
 import { FileUploadModule } from 'primeng/fileupload';
 import { InputMaskDirective } from 'primeng/inputmask';
+import { MessageModule } from 'primeng/message';
 import { ClubType, EntityManagerForm, ExhibitorType, StandManagerForm } from '@app/dashboard/models/edition-form.models';
 import { ValidatableFormStep } from '@app/dashboard/models/validatable-form-step';
 import { EditionFormStateService } from '@app/dashboard/services/edition-form-state.service';
@@ -66,6 +67,7 @@ interface EntityFormControls {
     CheckboxModule,
     FileUploadModule,
     InputMaskDirective,
+    MessageModule,
     InsuranceRcComponent,
     PhoneFormatDirective,
     PhonePipe,

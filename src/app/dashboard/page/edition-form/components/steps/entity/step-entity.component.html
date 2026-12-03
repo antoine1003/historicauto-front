@@ -209,6 +209,9 @@
     }
 
     @if (!formState.isReadOnly()) {
+      <p-message severity="warn" icon="pi pi-exclamation-triangle" class="block w-full mt-4">
+        Pour valider le responsable, cliquez sur le bouton « + Ajouter un responsable ».
+      </p-message>
       <div class="ef-manager-card mt-4">
         <!-- items-start : sans lui, l'email s'étire à la hauteur du téléphone et de son aide. -->
         <div class="ef-grid-2 flex-1 !mb-0 items-start">
